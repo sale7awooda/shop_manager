@@ -3,13 +3,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'core/config/supabase_config.dart';
+import 'package:window_manager/window_manager.dart';
 import 'core/router/app_router.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
-  await initSupabase();
+  await windowManager.ensureInitialized();
+  WindowOptions options = WindowOptions(
+    size: Size(1200, 800),
+    center: true,
+    title: 'Shop Manager'.tr()
+  );
+  windowManager.waitUntilReadyToShow(options, () {
+    windowManager.show();
+    windowManager.focus();
+  });
 
   runApp(
     ProviderScope(
@@ -29,15 +38,24 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ScreenUtilInit(
-      designSize: const Size(375, 812),
+      designSize: const Size(1200, 800),
       minTextAdapt: true,
       builder: (_, __) => MaterialApp.router(
-        title: 'Flutter Starter',
+        title: 'Shop Manager'.tr(),
         routerConfig: goRouter,
         localizationsDelegates: context.localizationDelegates,
         supportedLocales: context.supportedLocales,
         locale: context.locale,
         builder: EasyLoading.init(),
+        theme: ThemeData(
+          primarySwatch: Colors.green,
+          useMaterial3: true,
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: Colors.blue,
+            primary: Colors.green,
+            secondary: Colors.greenAccent,
+          ),
+        ),
       ),
     );
   }
